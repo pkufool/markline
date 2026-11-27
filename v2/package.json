@@ -1,0 +1,18 @@
+{
+  "name": "markline-v2",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Markline v2 — zero-dependency timeline component (ESM + vanilla DOM)",
+  "module": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./themes.css": "./src/themes.css",
+    "./markline.css": "./src/markline.css"
+  },
+  "scripts": {
+    "check": "node check.js && node check-dom.js",
+    "demo": "python3 -m http.server 8000"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,436 @@
+/* Markline v2 layout. Every rule is scoped under .markline and paints only
+   through the custom properties declared in themes.css. */
+
+.markline {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 320px;
+  min-height: 240px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: Avenir, "Helvetica Neue", "Microsoft Yahei", "Hiragino Sans GB",
+    "WenQuanYi Micro Hei", Helvetica, Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  cursor: grab;
+}
+.markline *,
+.markline *::before,
+.markline *::after {
+  box-sizing: border-box;
+}
+.markline:active {
+  cursor: grabbing;
+}
+
+/* ---------- top bar ---------- */
+
+.markline .ml-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 40px;
+  padding: 0 12px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+.markline .ml-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 15px;
+  font-weight: 600;
+}
+.markline .ml-zoom {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.markline .ml-zb {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--fg-muted);
+  font: inherit;
+  padding: 2px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.markline .ml-zb:hover {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+.markline .ml-fit {
+  font-size: 11px;
+}
+.markline .ml-zf {
+  min-width: 52px;
+  text-align: center;
+  color: var(--fg-muted);
+  font-size: 11px;
+}
+
+/* ---------- scroller / content ---------- */
+
+.markline .ml-scroll {
+  position: absolute;
+  top: 40px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: auto;
+  touch-action: pan-x pan-y; /* keep native pan, our code owns pinch */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.markline .ml-content {
+  position: relative;
+  min-width: 100%;
+}
+
+/* vertical grid lines: above group bands, below row content */
+.markline .ml-grid {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.markline .ml-grid > i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed var(--grid);
+}
+
+/* ---------- year axis ---------- */
+
+.markline .ml-axis {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 28px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+.markline .ml-axis > ol {
+  position: relative;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.markline .ml-axis > ol > li {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed var(--grid);
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: center;
+  font-size: 11px;
+  line-height: 28px;
+  color: var(--fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- groups ---------- */
+
+.markline .ml-groups {
+  position: relative;
+}
+.markline .ml-group {
+  position: relative;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--group-bg, var(--group-a));
+  color: var(--group-fg, var(--fg));
+}
+.markline .ml-group:nth-of-type(even) {
+  --group-bg: var(--group-b);
+}
+
+.markline .ml-ghead {
+  position: relative;
+  height: 32px;
+}
+.markline .ml-gchip {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 60%;
+  height: 32px;
+  padding-right: 16px;
+  background: color-mix(in srgb, var(--group-bg, var(--group-a)), var(--fg) 6%);
+  -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 88%, transparent 100%);
+}
+.markline .ml-gbar {
+  flex: 0 0 3px;
+  align-self: stretch;
+  background: var(--group-fg, var(--accent));
+}
+.markline .ml-gname {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: 600;
+}
+.markline .ml-gmeta {
+  flex: 0 0 auto;
+  color: color-mix(in srgb, var(--group-fg, var(--fg)) 55%, transparent);
+  font-size: 11px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- lanes / rows (ROW_HEIGHT = 24, keep in sync with scale.js) ---------- */
+
+.markline .ml-lanes {
+  position: relative;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.markline .ml-item {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: 24px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* duration bar */
+.markline .ml-track {
+  flex: 0 0 auto;
+  position: relative;
+  height: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--bar);
+  border-radius: 4px;
+  vertical-align: middle;
+}
+.markline .ml-item:hover .ml-track {
+  background: var(--bar-hover);
+}
+
+/* sub-events (not packed; they share the parent bar lane) */
+.markline .ml-ev {
+  position: absolute;
+  top: 0;
+  height: 8px;
+  background: var(--event);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.markline .ml-item:hover .ml-ev {
+  background: color-mix(in srgb, var(--event) 70%, var(--bar-hover));
+}
+.markline .ml-ev:hover {
+  background: var(--event-hover);
+  outline: 1px solid var(--event);
+}
+
+/* label slot: fixed width from zoom level, clipped, tooltip carries full text */
+.markline .ml-label {
+  flex: 0 0 auto;
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  margin-left: 10px; /* LABEL_GAP */
+  vertical-align: middle;
+  color: color-mix(in srgb, var(--group-fg, var(--fg)) 72%, transparent);
+}
+.markline .ml-label[hidden] {
+  display: none;
+}
+.markline .ml-item:hover .ml-label {
+  color: var(--group-fg, var(--fg));
+}
+.markline .ml-label > time {
+  margin-right: 6px;
+  font-size: 11px;
+  color: color-mix(in srgb, var(--group-fg, var(--fg)) 50%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+.markline .ml-name {
+  font-weight: 500;
+}
+
+/* ---------- inline markdown ---------- */
+
+.markline .ml-groups a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.markline .ml-groups a:hover {
+  border-bottom: 1px solid var(--accent);
+}
+.markline .ml-groups del {
+  font-style: italic;
+  opacity: 0.7;
+}
+.markline .ml-groups code {
+  padding: 1px 3px;
+  border-radius: 3px;
+  background: var(--code-bg);
+}
+.markline .ml-tags {
+  display: inline-block;
+  height: 18px;
+  margin: 0 4px;
+  padding: 0 6px 0 12px;
+  border-radius: 100% 3px 3px 100%;
+  background: var(--tag-bg);
+  color: var(--tag-fg);
+  font-size: 11px;
+  line-height: 18px;
+}
+.markline .ml-groups a.img {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 0;
+  overflow: hidden;
+  text-indent: -9999px;
+  vertical-align: middle;
+  background: currentColor;
+  border-radius: 2px;
+  opacity: 0.8;
+}
+
+/* ---------- tooltip ---------- */
+
+.markline .ml-tt {
+  position: fixed;
+  z-index: 40;
+  max-width: 320px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--tooltip-bg);
+  color: var(--tooltip-fg);
+  box-shadow: 0 6px 20px var(--shadow);
+  pointer-events: none;
+  font-size: 12px;
+}
+.markline .ml-tt[hidden] {
+  display: none;
+}
+.markline .ml-tt-date {
+  margin-bottom: 2px;
+  font-size: 11px;
+  opacity: 0.65;
+  font-variant-numeric: tabular-nums;
+}
+.markline .ml-tt-name {
+  overflow-wrap: anywhere;
+}
+.markline .ml-tt-sub {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid color-mix(in srgb, var(--tooltip-fg) 18%, transparent);
+  font-size: 11px;
+  opacity: 0.6;
+}
+.markline .ml-tt-sub[hidden] {
+  display: none;
+}
+
+/* ---------- dialog ---------- */
+
+.markline .ml-dlg {
+  min-width: 280px;
+  max-width: 520px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--dlg-bg);
+  color: var(--fg);
+  box-shadow: 0 18px 50px var(--shadow);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.markline .ml-dlg::backdrop {
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+}
+.markline .ml-dlg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.markline .ml-dlg-kind {
+  color: var(--fg-muted);
+  font-size: 11px;
+}
+.markline .ml-dlg-x {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.markline .ml-dlg-x:hover {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+.markline .ml-dlg-body {
+  padding: 12px;
+}
+.markline .ml-dlg-date {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--fg-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.markline .ml-dlg-name {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.markline .ml-dlg-sub {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  color: var(--fg-muted);
+  font-size: 12px;
+}
+.markline .ml-dlg-sub[hidden] {
+  display: none;
+}
